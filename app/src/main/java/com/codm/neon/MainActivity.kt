@@ -1,6 +1,10 @@
 package com.codm.neon
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.*
@@ -17,14 +21,13 @@ import androidx.compose.ui.unit.*
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
- override fun onCreate(savedInstanceState: Bundle?) {
-  super.onCreate(savedInstanceState)
-  setContent { NeonDashboard() }
- }
+ override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContent { NeonDashboard(onLaunch={ launchCodm() }, onOverlay={ enableOverlay() }) } }
+ private fun launchCodm() { val i=packageManager.getLaunchIntentForPackage("com.activision.callofduty.shooter"); if(i!=null) startActivity(i) else Toast.makeText(this,"COD Mobile Global not found. Install official game first.",Toast.LENGTH_LONG).show() }
+ private fun enableOverlay() { if(!Settings.canDrawOverlays(this)) startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName"))) else startService(Intent(this,NeonOverlayService::class.java)) }
 }
 
 @Composable
-fun NeonDashboard() {
+fun NeonDashboard(onLaunch:()->Unit, onOverlay:()->Unit) {
  val purple = Color(0xFFB52BFF)
  val cyan = Color(0xFF00D9FF)
  val bg = Color(0xFF070817)
@@ -81,7 +84,10 @@ fun NeonDashboard() {
    }
   }
 
-  Spacer(Modifier.height(24.dp))
+  Spacer(Modifier.height(16.dp))
+  Button(onClick=onLaunch,modifier=Modifier.fillMaxWidth().height(58.dp),colors=ButtonDefaults.buttonColors(containerColor=purple),shape=RoundedCornerShape(16.dp)) { Text("▶  LAUNCH CALL OF DUTY: MOBILE",fontWeight=FontWeight.ExtraBold) }
+  OutlinedButton(onClick=onOverlay,modifier=Modifier.fillMaxWidth().height(48.dp),border=BorderStroke(1.dp,cyan),shape=RoundedCornerShape(15.dp)) { Text("◉ ENABLE FLOATING NEON HUD",color=cyan,fontWeight=FontWeight.Bold) }
+  Spacer(Modifier.height(18.dp))
 
   Column(
    Modifier.fillMaxWidth()
@@ -97,7 +103,7 @@ fun NeonDashboard() {
     )
     .padding(20.dp)
   ) {
-   Text("NEON CONTROL CENTER",
+   Text("3D NEON HUD • GLOBAL GAME COMPANION",
     color=cyan,fontWeight=FontWeight.Bold)
 
    Spacer(Modifier.height(12.dp))
