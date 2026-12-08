@@ -230,7 +230,7 @@ fun NeonDashboard() {
 }
 
 @Composable
-fun Metric(title:String,value:String,color:Color) {
+fun RowScope.Metric(title:String,value:String,color:Color) {
  Column(
   Modifier.weight(1f)
    .background(Color(0x66000000),
