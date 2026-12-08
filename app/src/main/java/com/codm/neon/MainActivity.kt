@@ -41,11 +41,8 @@ fun NeonDashboard(onLaunch:()->Unit, onOverlay:()->Unit) {
  var seconds by remember { mutableIntStateOf(0) }
 
  val glow = rememberInfiniteTransition(label="glow")
- val alpha by glow.animateFloat(
-  .45f, 1f,
-  infiniteRepeatable(tween(1300), RepeatMode.Reverse),
-  label="alpha"
- )
+ val alpha by glow.animateFloat(.45f,1f,infiniteRepeatable(tween(1300),RepeatMode.Reverse),label="alpha")
+ val rotation by glow.animateFloat(0f,360f,infiniteRepeatable(tween(5200,easing=LinearEasing),RepeatMode.Restart),label="rotation")
 
  LaunchedEffect(session) {
   while(session) {
@@ -84,7 +81,8 @@ fun NeonDashboard(onLaunch:()->Unit, onOverlay:()->Unit) {
    }
   }
 
-  Spacer(Modifier.height(16.dp))
+  Spacer(Modifier.height(12.dp))
+  Box(Modifier.fillMaxWidth().height(150.dp),contentAlignment=Alignment.Center) { NeonOrbitalHud(rotation,purple,cyan) }
   Button(onClick=onLaunch,modifier=Modifier.fillMaxWidth().height(58.dp),colors=ButtonDefaults.buttonColors(containerColor=purple),shape=RoundedCornerShape(16.dp)) { Text("▶  LAUNCH CALL OF DUTY: MOBILE",fontWeight=FontWeight.ExtraBold) }
   OutlinedButton(onClick=onOverlay,modifier=Modifier.fillMaxWidth().height(48.dp),border=BorderStroke(1.dp,cyan),shape=RoundedCornerShape(15.dp)) { Text("◉ ENABLE FLOATING NEON HUD",color=cyan,fontWeight=FontWeight.Bold) }
   Spacer(Modifier.height(18.dp))
@@ -274,5 +272,16 @@ fun ToggleCard(
    }
    Switch(checked=checked,onCheckedChange=change)
   }
+ }
+}
+
+@Composable
+fun NeonOrbitalHud(rotation:Float,purple:Color,cyan:Color) {
+ Canvas(Modifier.size(142.dp).graphicsLayer { rotationY=rotation; rotationZ=rotation*.22f }) {
+  val r=size.minDimension*.36f
+  drawCircle(purple.copy(alpha=.13f),r*1.65f,center)
+  drawCircle(purple.copy(alpha=.8f),r,center,style=androidx.compose.ui.graphics.drawscope.Stroke(width=3.dp.toPx()))
+  drawArc(cyan,rotation%360,125f,false,androidx.compose.ui.geometry.Offset(center.x-r*1.35f,center.y-r*1.35f),androidx.compose.ui.geometry.Size(r*2.7f,r*2.7f),style=androidx.compose.ui.graphics.drawscope.Stroke(width=4.dp.toPx()))
+  drawCircle(cyan,r*.15f,center)
  }
 }
