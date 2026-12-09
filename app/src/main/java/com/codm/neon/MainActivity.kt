@@ -37,7 +37,33 @@ class MainActivity:ComponentActivity(){
 }
 data class DeviceMetrics(val hz:Int,val battery:Int,val ram:Int,val thermal:String)
 private fun pinHash(p:String)=MessageDigest.getInstance("SHA-256").digest(("DRAGON-CORE:"+p).toByteArray()).joinToString(""){"%02x".format(it)}
-@Composable private fun PinGate(ctx:Context,body:@Composable()->Unit){val pref=ctx.getSharedPreferences("dragon_pin",Context.MODE_PRIVATE);var saved by remember{mutableStateOf(pref.getString("hash",null))};var pin by remember{mutableStateOf("")};var err by remember{mutableStateOf("")};if(saved!="OK"){Surface(Modifier.fillMaxSize(),color=B){Column(Modifier.fillMaxSize().padding(24.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){DragonLogo(116);Text(if(saved==null)"SET PRIVATE PIN" else "DRAGON CORE LOCK",color=G,fontSize=24.sp,fontWeight=FontWeight.Black);Text(if(saved==null)"Create a 4–8 digit PIN" else "Enter PIN to unlock",color=M);OutlinedTextField(pin,{pin=it.filter(Char::isDigit).take(8)},label={Text("PIN")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.NumberPassword),singleLine=true);Text(err,color=A);Button({if(saved==null&&pin.length in 4..8){pref.edit().putString("hash",pinHash(pin)).apply();saved="OK";pin=""}else if(pinHash(pin)==saved){saved="OK";pin=""}else err="PIN must be 4–8 digits or is incorrect"},colors=ButtonDefaults.buttonColors(containerColor=G)){Text(if(saved==null)"SAVE PIN" else "UNLOCK",color=B,fontWeight=FontWeight.Bold)}}}}else body()}
+@Composable private fun PinGate(ctx: Context, body: @Composable () -> Unit) {
+ val prefs = ctx.getSharedPreferences("dragon_pin", Context.MODE_PRIVATE)
+ var saved by remember { mutableStateOf(prefs.getString("hash", null)) }
+ var pin by remember { mutableStateOf("") }
+ var err by remember { mutableStateOf("") }
+ if (saved != "OK") {
+  Surface(Modifier.fillMaxSize(), color = B) {
+   Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+    DragonLogo(116)
+    Text(if (saved == null) "SET PRIVATE PIN" else "DRAGON CORE LOCK", color = G, fontSize = 24.sp, fontWeight = FontWeight.Black)
+    Text(if (saved == null) "Create a 4–8 digit PIN" else "Enter PIN to unlock", color = M)
+    OutlinedTextField(pin, { pin = it.filter(Char::isDigit).take(8) }, label = { Text("PIN") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), singleLine = true)
+    Text(err, color = A)
+    Button(onClick = {
+     if (saved == null && pin.length in 4..8) {
+      prefs.edit().putString("hash", pinHash(pin)).apply()
+      saved = "OK"; pin = ""; err = ""
+     } else if (pinHash(pin) == saved) {
+      saved = "OK"; pin = ""; err = ""
+     } else { err = "PIN must be 4–8 digits or is incorrect" }
+    }, colors = ButtonDefaults.buttonColors(containerColor = G)) {
+     Text(if (saved == null) "SAVE PIN" else "UNLOCK", color = B, fontWeight = FontWeight.Bold)
+    }
+   }
+  }
+ } else { body() }
+}
 @Composable fun DragonDashboard(launch:()->Unit,showHud:()->Unit,stopHud:()->Unit,read:()->DeviceMetrics){var profile by remember{mutableStateOf(true)};var focus by remember{mutableStateOf(true)};var touch by remember{mutableFloatStateOf(.8f)};var target by remember{mutableIntStateOf(120)};var timer by remember{mutableStateOf(false)};var secs by remember{mutableIntStateOf(0)};var live by remember{mutableStateOf(DeviceMetrics(0,0,0,"READING"))};LaunchedEffect(Unit){while(true){live=read();delay(1000)}};LaunchedEffect(timer){while(timer){delay(1000);secs++}};val rot=rememberInfiniteTransition(label="dragon").animateFloat(0f,360f,infiniteRepeatable(tween(3800,easing=LinearEasing),RepeatMode.Restart),label="spin").value
 Column(Modifier.fillMaxSize().background(B).verticalScroll(rememberScrollState()).padding(18.dp)){Row(verticalAlignment=Alignment.CenterVertically){DragonLogo(60);Spacer(Modifier.width(12.dp));Column{Text("CODM DRAGON PRO",color=G,fontSize=22.sp,fontWeight=FontWeight.Black);Text("AI GAMING COMPANION • GLOBAL",color=A,fontSize=10.sp,fontWeight=FontWeight.Bold)}}
 Card(Modifier.padding(top=18.dp),colors=CardDefaults.cardColors(containerColor=P),border=BorderStroke(1.dp,G.copy(alpha=.7f)),shape=RoundedCornerShape(24.dp)){Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=Alignment.CenterHorizontally){Text("DRAGON AI CORE",color=G,fontWeight=FontWeight.Black);Orb(rot);Text("PLAY SMART. STAY STABLE.",color=Color.White,fontSize=23.sp,fontWeight=FontWeight.Black);Text("COD MOBILE GLOBAL • COMPANION",color=M,fontSize=10.sp);Button(launch,Modifier.fillMaxWidth().height(56.dp),colors=ButtonDefaults.buttonColors(containerColor=G)){Text("▶ LAUNCH COD MOBILE + HUD",color=B,fontWeight=FontWeight.Black)};OutlinedButton(showHud,Modifier.fillMaxWidth(),border=BorderStroke(1.dp,A)){Text("SHOW FLOATING DRAGON HUD",color=G)};OutlinedButton(stopHud,Modifier.fillMaxWidth(),border=BorderStroke(1.dp,M)){Text("STOP FLOATING HUD",color=M)}}}
