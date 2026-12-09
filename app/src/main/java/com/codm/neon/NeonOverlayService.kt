@@ -6,6 +6,7 @@ import android.os.IBinder
 import android.os.Handler
 import android.os.Looper
 import android.os.BatteryManager
+import android.app.ActivityManager
 import android.view.Gravity
 import android.view.WindowManager
 import android.view.MotionEvent
@@ -16,20 +17,21 @@ import android.graphics.drawable.GradientDrawable
 class NeonOverlayService:Service(){
  private var wm:WindowManager?=null
  private var bubble:TextView?=null
- private var params:WindowManager.LayoutParams?=null
  private val handler=Handler(Looper.getMainLooper())
  private val refresh=object:Runnable{override fun run(){
-  val b=(getSystemService(BATTERY_SERVICE) as BatteryManager).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+  val b=(getSystemService(BATTERY_SERVICE) as BatteryManager).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).coerceIn(0,100)
   val hz=(wm?.defaultDisplay?.refreshRate?:60f).toInt()
-  bubble?.text="✦ NEON HUD\nDISPLAY $hz Hz  •  BAT $b%"
+  val am=getSystemService(ACTIVITY_SERVICE) as ActivityManager
+  val mi=ActivityManager.MemoryInfo();am.getMemoryInfo(mi)
+  val ram=(((mi.totalMem-mi.availMem).toDouble()/mi.totalMem)*100).toInt().coerceIn(0,100)
+  bubble?.text="🐉 DRAGON HUD\nDISPLAY $hz Hz  •  BAT $b%\nRAM LOAD $ram%  •  GAME FPS N/A"
   handler.postDelayed(this,1000)
  }}
  override fun onCreate(){
-  super.onCreate()
-  wm=getSystemService(WINDOW_SERVICE) as WindowManager
+  super.onCreate();wm=getSystemService(WINDOW_SERVICE) as WindowManager
   val v=TextView(this).apply{
-   text="✦ NEON HUD";textSize=12f;setTextColor(Color.WHITE);gravity=Gravity.CENTER
-   background=GradientDrawable().apply{shape=GradientDrawable.RECTANGLE;cornerRadius=32f;setColor(Color.rgb(35,18,65));setStroke(3,Color.CYAN)}
+   text="🐉 DRAGON HUD";textSize=12f;setTextColor(Color.WHITE);gravity=Gravity.CENTER
+   background=GradientDrawable().apply{shape=GradientDrawable.RECTANGLE;cornerRadius=30f;setColor(Color.rgb(28,22,12));setStroke(3,Color.rgb(255,200,87))}
    setPadding(18,14,18,14)
    setOnClickListener{val i=packageManager.getLaunchIntentForPackage(packageName);i?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);if(i!=null)startActivity(i)}
   }
@@ -41,7 +43,7 @@ class NeonOverlayService:Service(){
    MotionEvent.ACTION_MOVE->{lp.x=ox+(sx-event.rawX).toInt();lp.y=oy+(event.rawY-sy).toInt();wm?.updateViewLayout(view,lp);true}
    MotionEvent.ACTION_UP->{if(kotlin.math.abs(event.rawX-sx)<12&&kotlin.math.abs(event.rawY-sy)<12)view.performClick();true}
    else->false}}
-  wm?.addView(v,lp);bubble=v;params=lp;handler.post(refresh)
+  wm?.addView(v,lp);bubble=v;handler.post(refresh)
  }
  override fun onDestroy(){handler.removeCallbacks(refresh);if(bubble!=null)wm?.removeView(bubble);bubble=null;super.onDestroy()}
  override fun onBind(intent:Intent?):IBinder?=null
